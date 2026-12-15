@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="market_menu_root" name="Campus Marketplace">
+        <menuitem id="market_listing_menu" name="Listings" action="market_listing_action"/>
+        <menuitem id="market_config_menu" name="Configuration">
+            <menuitem id="market_category_menu" name="Categories" action="market_category_action"/>
+            <menuitem id="market_tag_menu" name="Tags" action="market_tag_action"/>
+        </menuitem>
+    </menuitem>
+</odoo>

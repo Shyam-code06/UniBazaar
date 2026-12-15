@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Load Google Caveat font cleanly in <head> without breaking CSS bundling -->
+    <template id="campus_fonts" inherit_id="website.layout" name="Campus Fonts">
+        <xpath expr="//head" position="inside">
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap"/>
+        </xpath>
+    </template>
+
+    <!-- Public Front Page (/) -->
+    <template id="landing_page" name="Campus Marketplace Landing Page">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure campus-landing">
+                <section class="campus-hero text-center">
+                    <div class="container">
+                        <h1 class="campus-hero-title campus-handwriting">
+                            All your campus deals on
+                            <span class="o_text_highlight o_text_highlight_scribble_4" style="--text-highlight-color: #fbbf24;">
+                                one platform.
+                            </span>
+                        </h1>
+
+                        <p class="campus-hero-subtitle campus-handwriting">
+                            Simple, efficient, yet
+                            <span class="o_text_highlight o_text_highlight_freehand_1" style="--text-highlight-color: #16a5e8; --text-highlight-width: 0.14em;">
+                                affordable!
+                            </span>
+                        </p>
+
+                        <!-- Buttons change automatically based on login state -->
+                        <div class="campus-cta-group">
+                            <t t-if="not is_logged_in">
+                                <a href="/web/signup?redirect=/campus/go" class="btn campus-btn-primary">
+                                    Start now - It's free
+                                </a>
+                                <a href="/web/login?redirect=/campus/go" class="btn campus-btn-secondary">
+                                    Sign in
+                                </a>
+                            </t>
+                            <t t-else="">
+                                <a href="/campus/go" class="btn campus-btn-primary">
+                                    Open Marketplace
+                                </a>
+                                <a href="/web/session/logout?redirect=/" class="btn campus-btn-secondary">
+                                    Log out
+                                </a>
+                            </t>
+                        </div>
+
+                        <p class="campus-hero-note">
+                            Free, forever, for verified students.
+                            <a href="/web/login?redirect=/campus/go" class="campus-note-link">Log in</a>
+                        </p>
+
+                        <!-- App Preview Card -->
+                        <div class="campus-preview-card mx-auto">
+                            <div class="campus-preview-topbar">
+                                <span class="campus-preview-brand">Campus Marketplace</span>
+                                <span class="campus-preview-nav">Listings</span>
+                                <span class="campus-preview-nav">Configuration</span>
+                            </div>
+                            <div class="campus-preview-rows">
+                                <div class="campus-preview-row">
+                                    <span class="campus-dot campus-dot-green"></span>
+                                    <span class="campus-row-title">Used Mountain Bicycle</span>
+                                    <span class="campus-pill campus-pill-blue">Cycles</span>
+                                    <span class="campus-row-price">$85.00</span>
+                                </div>
+                                <div class="campus-preview-row">
+                                    <span class="campus-dot campus-dot-yellow"></span>
+                                    <span class="campus-row-title">Engineering Textbooks Bundle</span>
+                                    <span class="campus-pill campus-pill-teal">Books</span>
+                                    <span class="campus-row-price">$30.00</span>
+                                </div>
+                                <div class="campus-preview-row">
+                                    <span class="campus-dot campus-dot-green"></span>
+                                    <span class="campus-row-title">Study Desk Lamp (Like New)</span>
+                                    <span class="campus-pill campus-pill-rose">Hostel</span>
+                                    <span class="campus-row-price">$18.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Add matching branding & Home link above Odoo's built-in login form -->
+    <template id="campus_login_branding" inherit_id="web.login" name="Campus Login Branding">
+        <xpath expr="//div[@id='oe_structure_login_top']" position="after">
+            <div class="text-center mb-3 campus-login-header">
+                <span class="campus-login-badge">Campus Marketplace</span>
+                <div class="mt-1">
+                    <a href="/" class="small text-muted">Back to front page</a>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Student Website Marketplace: List View -->
+    <template id="portal_marketplace_list" name="Campus Marketplace Browse">
+        <t t-call="website.layout">
+            <div id="wrap" class="container py-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">Campus Marketplace</h2>
+                        <p class="text-muted mb-0">Buy and sell used items with other students</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="/marketplace" t-attf-class="btn btn-sm #{ 'btn-dark' if not mine else 'btn-outline-secondary' }">
+                            All Available
+                        </a>
+                        <a href="/marketplace?mine=1" t-attf-class="btn btn-sm #{ 'btn-dark' if mine else 'btn-outline-secondary' }">
+                            My Listings
+                        </a>
+                        <a href="/marketplace/new" class="btn btn-sm campus-btn-primary">
+                            + Post an Item
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Search & Category Filter -->
+                <form action="/marketplace" method="get" class="row g-2 mb-4">
+                    <input t-if="mine" type="hidden" name="mine" value="1"/>
+                    <div class="col-md-6">
+                        <input type="text" name="q" t-att-value="search_query" class="form-control" placeholder="Search items (e.g. bicycle, textbook)..."/>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="category_id" class="form-select">
+                            <option value="">All Categories</option>
+                            <t t-foreach="categories" t-as="cat">
+                                <option t-att-value="cat.id" t-att-selected="'selected' if selected_category == cat.id else None">
+                                    <t t-out="cat.name"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-outline-dark">Filter</button>
+                    </div>
+                </form>
+
+                <!-- Empty State -->
+                <div t-if="not listings" class="alert alert-light border text-center py-5">
+                    <p class="mb-2 fw-semibold">No listings found.</p>
+                    <a href="/marketplace/new" class="btn btn-sm campus-btn-primary">Post the first item</a>
+                </div>
+
+                <!-- Listings Grid -->
+                <div class="row g-4" t-if="listings">
+                    <div class="col-sm-6 col-lg-4" t-foreach="listings" t-as="item">
+                        <div class="card h-100 shadow-sm border-0">
+                            <img t-if="item.image" t-attf-src="/web/image/market.listing/{{ item.id }}/image" class="card-img-top object-fit-cover" style="height: 190px;" t-att-alt="item.name"/>
+                            <div t-else="" class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 190px;">
+                                No photo
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h5 class="card-title mb-0">
+                                        <a t-attf-href="/marketplace/{{ item.id }}" class="text-decoration-none text-dark">
+                                            <t t-out="item.name"/>
+                                        </a>
+                                    </h5>
+                                    <span class="badge bg-light text-dark border">
+                                        <t t-out="item.state.title()"/>
+                                    </span>
+                                </div>
+                                <div class="fw-bold fs-5 mb-2" style="color: #714b67;">
+                                    $<t t-out="'%.2f' % item.price"/>
+                                </div>
+                                <div class="small text-muted mb-3">
+                                    <span t-if="item.category_id"><t t-out="item.category_id.name"/> · </span>
+                                    <span t-if="item.condition"><t t-out="dict(item._fields['condition'].selection).get(item.condition)"/> · </span>
+                                    <span>By <t t-out="seller_names.get(item.id)"/></span>
+                                </div>
+                                <a t-attf-href="/marketplace/{{ item.id }}" class="btn btn-sm btn-outline-dark mt-auto">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Student Website Marketplace: Create New Listing -->
+    <template id="portal_marketplace_new" name="Post Marketplace Item">
+        <t t-call="website.layout">
+            <div id="wrap" class="container py-5" style="max-width: 680px;">
+                <a href="/marketplace" class="small text-muted text-decoration-none">← Back to listings</a>
+                <h2 class="fw-bold mt-2 mb-4">Post a New Item</h2>
+
+                <div t-if="error" class="alert alert-danger" role="alert">
+                    <t t-out="error"/>
+                </div>
+
+                <form action="/marketplace/new" method="post" enctype="multipart/form-data" class="card p-4 shadow-sm border-0">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Title *</label>
+                        <input type="text" name="name" class="form-control" required="required" placeholder="e.g. Used Bicycle"/>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Asking Price *</label>
+                            <input type="number" step="0.01" min="0.01" name="price" class="form-control" required="required" placeholder="50.00"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Category</label>
+                            <select name="category_id" class="form-select">
+                                <option value="">Select category...</option>
+                                <t t-foreach="categories" t-as="cat">
+                                    <option t-att-value="cat.id"><t t-out="cat.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3 align-items-center">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Condition</label>
+                            <select name="condition" class="form-select">
+                                <option value="">Select condition...</option>
+                                <option value="new">New</option>
+                                <option value="like_new">Like New</option>
+                                <option value="used">Used</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 pt-md-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_negotiable" id="is_negotiable" value="1"/>
+                                <label class="form-check-label" for="is_negotiable">Price is negotiable</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Photo</label>
+                        <input type="file" name="image" accept="image/*" class="form-control"/>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea name="description" rows="4" class="form-control" placeholder="Describe item condition, pickup location on campus..."/>
+                    </div>
+
+                    <button type="submit" class="btn campus-btn-primary">Publish Listing</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Student Website Marketplace: Detail & Offers -->
+    <template id="portal_marketplace_detail" name="Marketplace Listing Detail">
+        <t t-call="website.layout">
+            <div id="wrap" class="container py-5" style="max-width: 900px;">
+                <a href="/marketplace" class="small text-muted text-decoration-none">← Back to listings</a>
+
+                <div t-if="error" class="alert alert-danger mt-3" role="alert">
+                    <t t-out="error"/>
+                </div>
+
+                <div class="row g-4 mt-2">
+                    <div class="col-md-5">
+                        <img t-if="listing.image" t-attf-src="/web/image/market.listing/{{ listing.id }}/image" class="img-fluid rounded shadow-sm w-100" t-att-alt="listing.name"/>
+                        <div t-else="" class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="height: 280px;">
+                            No photo
+                        </div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h2 class="fw-bold mb-1"><t t-out="listing.name"/></h2>
+                            <span class="badge bg-dark"><t t-out="listing.state.title()"/></span>
+                        </div>
+                        <div class="fs-3 fw-bold my-2" style="color: #714b67;">
+                            $<t t-out="'%.2f' % listing.price"/>
+                        </div>
+                        <p class="small text-muted mb-3">
+                            Seller: <strong><t t-out="seller_name"/></strong>
+                            <t t-if="listing.category_id"> · <t t-out="listing.category_id.name"/></t>
+                            <t t-if="listing.condition"> · <t t-out="dict(listing._fields['condition'].selection).get(listing.condition)"/></t>
+                            <t t-if="listing.is_negotiable"> · Negotiable</t>
+                            <t t-else=""> · Fixed Price</t>
+                        </p>
+
+                        <p t-if="listing.description" class="mb-4"><t t-out="listing.description"/></p>
+
+                        <div t-if="listing.state == 'sold'" class="alert alert-success">
+                            Sold for <strong>$<t t-out="'%.2f' % listing.selling_price"/></strong>
+                        </div>
+                        <div t-elif="listing.state == 'cancelled'" class="alert alert-secondary">
+                            This listing was cancelled by the seller.
+                        </div>
+
+                        <!-- Buyer Action: Make an Offer -->
+                        <div t-if="not is_seller and listing.state == 'available'" class="card p-3 bg-light border-0 mb-3">
+                            <h6 class="fw-bold mb-2">Make an Offer</h6>
+                            <p class="small text-muted mb-2" t-if="listing.best_offer">
+                                Current best offer: <strong>$<t t-out="'%.2f' % listing.best_offer"/></strong>
+                            </p>
+                            <form t-attf-action="/marketplace/{{ listing.id }}/offer" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="number" step="0.01" min="0.01" name="price" class="form-control" required="required" placeholder="Your offer amount"/>
+                                <button type="submit" class="btn campus-btn-primary text-nowrap">Send Offer</button>
+                            </form>
+                            <div t-if="my_offers" class="mt-3 small">
+                                <strong>Your offers:</strong>
+                                <span t-foreach="my_offers" t-as="mo" class="badge bg-white text-dark border ms-1">
+                                    $<t t-out="'%.2f' % mo.price"/>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Seller Actions: Manage Offers & Cancel -->
+                        <div t-if="is_seller" class="card p-3 border">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0">Offers (<t t-out="len(listing.offer_ids)"/>)</h6>
+                                <form t-if="listing.state == 'available'" t-attf-action="/marketplace/{{ listing.id }}/cancel" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel Listing</button>
+                                </form>
+                            </div>
+
+                            <p t-if="not listing.offer_ids" class="text-muted small mb-0">No offers yet.</p>
+
+                            <div t-foreach="listing.offer_ids" t-as="offer" class="d-flex justify-content-between align-items-center py-2 border-top">
+                                <div>
+                                    <strong>$<t t-out="'%.2f' % offer.price"/></strong>
+                                    <span class="text-muted small ms-2">from <t t-out="offer_buyers.get(offer.id)"/></span>
+                                </div>
+                                <div t-if="listing.state == 'available'" class="d-flex gap-2">
+                                    <form t-attf-action="/marketplace/offer/{{ offer.id }}/accept" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                    </form>
+                                    <form t-attf-action="/marketplace/offer/{{ offer.id }}/refuse" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Refuse</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

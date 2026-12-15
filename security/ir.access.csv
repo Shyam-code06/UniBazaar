@@ -1,0 +1,15 @@
+id,name,model_id,group_id/id,operation,domain
+access_market_listing_read,market.listing.read,market.listing,base.group_user,r,
+access_market_listing_owner,market.listing.owner,market.listing,base.group_user,cud,"[('seller_id', '=', user.id)]"
+access_market_category_user,market.category.user,market.category,base.group_user,r,
+access_market_category_admin,market.category.admin,market.category,base.group_system,crud,
+access_market_tag_user,market.tag.user,market.tag,base.group_user,cr,
+access_market_tag_admin,market.tag.admin,market.tag,base.group_system,crud,
+access_market_offer_user,market.offer.user,market.offer,base.group_user,cr,
+access_market_offer_owner,market.offer.owner,market.offer,base.group_user,ud,"['|', ('listing_id.seller_id', '=', user.id), ('partner_id', '=', user.partner_id.id)]"
+access_market_listing_portal_read,market.listing.portal.read,market.listing,base.group_portal,r,"['|', ('state', '=', 'available'), ('seller_id', '=', user.id)]"
+access_market_listing_portal_owner,market.listing.portal.owner,market.listing,base.group_portal,cud,"[('seller_id', '=', user.id)]"
+access_market_category_portal,market.category.portal,market.category,base.group_portal,r,
+access_market_tag_portal,market.tag.portal,market.tag,base.group_portal,r,
+access_market_offer_portal_cr,market.offer.portal.cr,market.offer,base.group_portal,cr,
+access_market_offer_portal_ud,market.offer.portal.ud,market.offer,base.group_portal,ud,"['|', ('listing_id.seller_id', '=', user.id), ('partner_id', '=', user.partner_id.id)]"
